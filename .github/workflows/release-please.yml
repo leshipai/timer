@@ -20,9 +20,10 @@ jobs:
       - id: release
         uses: googleapis/release-please-action@v4
         with:
-          # The personal access token, not the default one: pushes and releases made with the default token start no
-          # workflows, so the merge below would neither tag the release nor deploy.
-          token: ${{ secrets.GH_TOKEN }}
+          # GITHUB_TOKEN opens and merges the release pull request. The upstream repo uses a personal access token
+          # (secrets.GH_TOKEN) because pushes made with the default token start no workflows; this fork has no such
+          # secret, and every regular push to master runs the pipeline anyway.
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       # The release pull request holds only the version and the changelog, and its commits passed CI before they
       # reached master, so it merges at once. The pull request comes from the step's output: GitHub's search for the label
@@ -30,7 +31,7 @@ jobs:
       # an earlier run.
       - name: Merge the release pull request
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RELEASE_PRS: ${{ steps.release.outputs.prs || '[]' }}
         run: |
