@@ -4,26 +4,26 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Klaster1/timer-5.git"
+    "url": "https://github.com/leshipai/timer.git"
   },
   "author": {
     "name": "Klaster_1",
     "email": "klaster1@gmail.com"
   },
   "license": "MIT",
-  "homepage": "https://klaster1.github.io/timer-5",
+  "homepage": "https://leshipai.github.io/timer",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build --configuration production && node ./scripts/gh-pages-before-add.js",
-    "serve:ci": "npx local-web-server --port 4200 --directory ./dist --spa timer-5/404.html",
+    "serve:ci": "npx local-web-server --port 4200 --directory ./dist --spa timer/404.html",
     "e2e": "playwright test e2e/fixtures",
     "e2e:update-snapshots": "playwright test e2e/fixtures --update-snapshots",
     "e2e:ci": "playwright test e2e/fixtures",
     "e2e:docker": "playwright test e2e/fixtures --project=docker",
     "e2e:docker:update-snapshots": "playwright test e2e/fixtures --project=docker --update-snapshots",
     "e2e:all": "npm run e2e && npm run e2e:docker",
-    "deploy": "gh-pages --nojekyll --dotfiles --dist dist/timer-5",
+    "deploy": "gh-pages --nojekyll --dotfiles --dist dist/timer",
     "generate-screenshots": "node ./scripts/generate-screenshots.ts"
   },
   "private": false,

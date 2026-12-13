@@ -18,7 +18,7 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": {
-              "base": "dist/timer-5",
+              "base": "dist/timer",
               "browser": ""
             },
             "index": "src/index.html",
@@ -41,7 +41,7 @@
             "production": {
               "outputHashing": "all",
               "serviceWorker": "ngsw-config.json",
-              "baseHref": "/timer-5/"
+              "baseHref": "/timer/"
             },
             "development": {
               "optimization": false,

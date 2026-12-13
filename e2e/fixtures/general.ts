@@ -150,7 +150,7 @@ test.describe('General', () => {
       })),
     );
     await page.goto('/active');
-    // CI serves the app under /timer-5/
+    // CI serves the app under /timer/
     const pathname = (route: string) =>
       expect.poll(async () => getLocationPathname(page)).toMatch(new RegExp('/' + route + '$'));
 

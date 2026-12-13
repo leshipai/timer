@@ -6,7 +6,7 @@ const isCI = process.env['CI'] === 'true' || process.env['CI'] === '1';
 process.env['TZ'] = 'UTC';
 const workers = isCI ? 4 : 5;
 const baseURL =
-  process.env['PLAYWRIGHT_BASE_URL'] ?? (isCI ? 'http://localhost:4200/timer-5/' : 'http://localhost:4200/');
+  process.env['PLAYWRIGHT_BASE_URL'] ?? (isCI ? 'http://localhost:4200/timer/' : 'http://localhost:4200/');
 const desktopChrome = { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 }, timezoneId: 'UTC' };
 
 export default defineConfig({
