@@ -1,0 +1,49 @@
+name: Release Please
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency: release-please # Two quick pushes to master must not race on the release pull request.
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      # It keeps a release pull request open that bumps the version and writes CHANGELOG.md from the commit titles.
+      # Merging that pull request tags the release and publishes it on GitHub.
+      - id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          # The personal access token, not the default one: pushes and releases made with the default token start no
+          # workflows, so the merge below would neither tag the release nor deploy.
+          token: ${{ secrets.GH_TOKEN }}
+
+      # The release pull request holds only the version and the changelog, and its commits passed CI before they
+      # reached master, so it merges at once. The pull request comes from the step's output: GitHub's search for the label
+      # release-please puts on its pull requests can miss one opened seconds before. The search finds one left open by
+      # an earlier run.
+      - name: Merge the release pull request
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_PRS: ${{ steps.release.outputs.prs || '[]' }}
+        run: |
+          numbers=$( (jq -r '.[].number' <<< "$RELEASE_PRS"; gh pr list --label "autorelease: pending" --state open --json number --jq '.[].number') | sort -u)
+          for number in $numbers; do
+            merged=false
+            for attempt in 1 2 3 4 5; do
+              if gh pr merge "$number" --squash; then merged=true; break; fi
+              echo "Attempt $attempt failed: GitHub may still be working out whether #$number can merge."
+              sleep 10
+            done
+            if [ "$merged" != true ]; then
+              echo "::error::Could not merge #$number."
+              exit 1
+            fi
+          done

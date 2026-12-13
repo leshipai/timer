@@ -1,0 +1,133 @@
+{
+  "configVersion": 1,
+  "timestamp": 1797168282303,
+  "index": "/timer/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/timer/assets/favicon-active.svg",
+        "/timer/assets/favicon.svg",
+        "/timer/assets/fuse.worker.mjs",
+        "/timer/assets/icons/add.svg",
+        "/timer/assets/icons/arrow_back.svg",
+        "/timer/assets/icons/brightness_medium.svg",
+        "/timer/assets/icons/check_circle.svg",
+        "/timer/assets/icons/close_small.svg",
+        "/timer/assets/icons/dark_mode.svg",
+        "/timer/assets/icons/date_range.svg",
+        "/timer/assets/icons/delete.svg",
+        "/timer/assets/icons/filter_list.svg",
+        "/timer/assets/icons/help.svg",
+        "/timer/assets/icons/light_mode.svg",
+        "/timer/assets/icons/more_vert.svg",
+        "/timer/assets/icons/pause.svg",
+        "/timer/assets/icons/pause_circle.svg",
+        "/timer/assets/icons/play_arrow.svg",
+        "/timer/assets/icons/play_circle.svg",
+        "/timer/assets/icons/search.svg",
+        "/timer/assets/icons/settings.svg",
+        "/timer/assets/icons/swap_vert.svg",
+        "/timer/chunk-BFLY69w1.js",
+        "/timer/chunk-BOvpxpzO.js",
+        "/timer/chunk-BUK1Cx00.js",
+        "/timer/chunk-BZ_mzAFT.js",
+        "/timer/chunk-BcSZbWP8.js",
+        "/timer/chunk-BhOdcObw.js",
+        "/timer/chunk-C20r-8m-.js",
+        "/timer/chunk-DEGwqS9I.js",
+        "/timer/chunk-DRm5MLEO.js",
+        "/timer/chunk-DX3SeBkY.js",
+        "/timer/chunk-DzctHWX5.js",
+        "/timer/chunk-Y0DzBvpP.js",
+        "/timer/chunk-tiC7wkSt.js",
+        "/timer/404.html",
+        "/timer/index.html",
+        "/timer/main-BWAFIIOQ.js",
+        "/timer/manifest.webmanifest",
+        "/timer/styles-EHWV5JZB.css"
+      ],
+      "patterns": [
+        "https:\\/\\/fonts\\.googleapis\\.com\\/.*",
+        "https:\\/\\/fonts\\.gstatic\\.com\\/.*"
+      ]
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/timer/assets/favicon-active.svg": "4ff09bf66736365a1fdb0463ac877fd8c15c7c43",
+    "/timer/assets/favicon.svg": "f8ba9d7c08c00faeca8c045580f853bca14e74c5",
+    "/timer/assets/fuse.worker.mjs": "a3d801f42ce9591666fce5adbc83e030ed7b587d",
+    "/timer/assets/icons/add.svg": "0a8a2f35a8d0ad2e832fae5583bca9816abde4c6",
+    "/timer/assets/icons/arrow_back.svg": "b86bc65d1f473d4deccd2c124bbf9519f0469f37",
+    "/timer/assets/icons/brightness_medium.svg": "3669da8fd4df791017b3e47821609db1ff418567",
+    "/timer/assets/icons/check_circle.svg": "71d26265d484ba7558fa4365079b89ee56f7a1d2",
+    "/timer/assets/icons/close_small.svg": "6efed48ebf7a79484bddb2c36d7ea9e6e9d7fdbe",
+    "/timer/assets/icons/dark_mode.svg": "cee89767653f51ac3f5099d67f9146ca4f77c94e",
+    "/timer/assets/icons/date_range.svg": "1ef66bbfdd1a1cd29e550e8716de2bb19b44c168",
+    "/timer/assets/icons/delete.svg": "00041dafc2d14b501e71a697ac6f58903b8e2f13",
+    "/timer/assets/icons/filter_list.svg": "ad99da99867e6f479dc2f76c91d99abafde23649",
+    "/timer/assets/icons/help.svg": "cf3c688273d61f57ad1e3d9ddedaa0013cc0ecd8",
+    "/timer/assets/icons/light_mode.svg": "3eb27fdb4f28d976353f0dc61fa33b0d14aedadc",
+    "/timer/assets/icons/more_vert.svg": "eaa9ec56aec6d96aa1d38229d5d69bbb7fa661df",
+    "/timer/assets/icons/pause.svg": "f98cf31b0f6e56614113fb99344b27caab487dd5",
+    "/timer/assets/icons/pause_circle.svg": "641b7b84d6b4f45e1b7855cbd1b4423dcfbabca2",
+    "/timer/assets/icons/play_arrow.svg": "6ec95739834078fbaa78306e93c218d14399a9ed",
+    "/timer/assets/icons/play_circle.svg": "31fde7119f3fbeeb2f1102be7b6777242358ac87",
+    "/timer/assets/icons/search.svg": "6eb51123ff07b844106ee530e8a7309bece337f1",
+    "/timer/assets/icons/settings.svg": "599c32fac5fa72805fc0be23e60d4a16626a99ec",
+    "/timer/assets/icons/swap_vert.svg": "0acad40f8ada4231c3e86c41f3289cf81d8acd17",
+    "/timer/chunk-BFLY69w1.js": "a60f7205ba6585f387b8016929389168d5558549",
+    "/timer/chunk-BOvpxpzO.js": "8c234f45c8b5b737410f6fcee05485d97ded0cc6",
+    "/timer/chunk-BUK1Cx00.js": "a4dac52bc3f4580f7d44c1545e94785438e3d7c7",
+    "/timer/chunk-BZ_mzAFT.js": "de66c9418fc5dab0ab2e0b69eb12662ac10738f3",
+    "/timer/chunk-BcSZbWP8.js": "9764b821670662852a4f81f9712e0d6bf789e207",
+    "/timer/chunk-BhOdcObw.js": "948b02e4547c31d4c501b423f50918a6edb80669",
+    "/timer/chunk-C20r-8m-.js": "3bb14c16d5e0d9882010b722bc53320830bbe427",
+    "/timer/chunk-DEGwqS9I.js": "597f82b6f6a034bc73921e635fdb56cd2a18961b",
+    "/timer/chunk-DRm5MLEO.js": "810e66c6e3b16de38c830116674b233efc9affb1",
+    "/timer/chunk-DX3SeBkY.js": "d08ddf8cb7809e56a0f7e790e6ab8c837e917299",
+    "/timer/chunk-DzctHWX5.js": "16dfae7768b3c7bbd4d87b4efd5e91f7c75caa35",
+    "/timer/chunk-Y0DzBvpP.js": "3c05319342d467a477cda5d0594d8302298833cd",
+    "/timer/chunk-tiC7wkSt.js": "17662ac662a073fcc3cf527c4d40914237fdbc58",
+    "/timer/index.html": "8b796bd7f62677776a922e9c52261b80151b3e3f",
+    "/timer/main-BWAFIIOQ.js": "6626655185d81619560d82ba825d3355ca4a43ed",
+    "/timer/manifest.webmanifest": "a5053b8097d58c31c09adb7cdb5abc9e0590a46b",
+    "/timer/styles-EHWV5JZB.css": "be32ab95ffd76ad4cd19bce37d3ac8beb86c854f",
+    "/timer/404.html": "8b796bd7f62677776a922e9c52261b80151b3e3f"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
