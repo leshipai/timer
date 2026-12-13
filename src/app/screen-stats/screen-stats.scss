@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+mat-toolbar {
+  flex: 0 0 auto;
+}
+h1 {
+  width: 100%;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 16px 16px 0;
+  box-sizing: border-box;
+}
+.total {
+  margin: 0;
+  font-size: 28px;
+}
+.sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.chart-card {
+  margin: 16px;
+}
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.chart-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 0 16px;
+  font-size: 28px;
+}
+.range {
+  font-size: 13px;
+  opacity: 0.7;
+}

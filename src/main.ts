@@ -26,6 +26,7 @@ import { webMcpTools } from '@app/providers/webmcp-tools';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { secondsToMilliseconds } from 'date-fns/secondsToMilliseconds';
 import { interval } from 'rxjs';
+import ScreenStatsComponent from './app/screen-stats/screen-stats';
 import ScreenTaskComponent from './app/screen-task/screen-task';
 import ScreenTasksComponent from './app/screen-tasks/screen-tasks';
 import { environment } from './environments/environment';
@@ -43,6 +44,8 @@ bootstrapApplication(AppComponent, {
     provideRouter(
       [
         { path: '', redirectTo: 'active', pathMatch: 'full' },
+        // Before `:state`, which would read `stats` as a task state
+        { path: 'stats', component: ScreenStatsComponent },
         {
           path: ':state',
           component: ScreenTasksComponent,
@@ -90,6 +93,10 @@ bootstrapApplication(AppComponent, {
             ],
           },
         ],
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./app/dialog-settings/dialog-settings'),
       },
       {
         path: 'help',

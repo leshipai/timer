@@ -3,12 +3,16 @@ import { Task, TaskId } from '@app/domain/task';
 import { isNumber } from '@app/utils/assert';
 import { addDays } from 'date-fns/addDays';
 import { addHours } from 'date-fns/addHours';
+import { addMonths } from 'date-fns/addMonths';
+import { addWeeks } from 'date-fns/addWeeks';
 import { startOfDay } from 'date-fns/startOfDay';
 import { startOfHour } from 'date-fns/startOfHour';
+import { startOfMonth } from 'date-fns/startOfMonth';
+import { startOfWeek } from 'date-fns/startOfWeek';
 
 export type ScaleRange = readonly [Date | null, Date | null];
 
-export type BarSize = 'day' | 'hour';
+export type BarSize = 'day' | 'hour' | 'week' | 'month';
 /** The time of each task in one day or hour, in milliseconds. `end` is the start of the next bar. */
 export type Bar = { start: Milliseconds; end: Milliseconds; tasks: Map<TaskId, Milliseconds>; duration: Milliseconds };
 
@@ -22,8 +26,19 @@ export type ChartModel = {
   current: ReadonlySet<TaskId>;
 };
 
-const barStart = { day: startOfDay, hour: startOfHour } satisfies Record<BarSize, (date: number) => Date>;
-const nextBar = { day: addDays, hour: addHours } satisfies Record<BarSize, (date: number, amount: number) => Date>;
+// Weeks start on Monday, like the filter's week presets
+const barStart = {
+  day: startOfDay,
+  hour: startOfHour,
+  week: (date: number) => startOfWeek(date, { weekStartsOn: 1 }),
+  month: startOfMonth,
+} satisfies Record<BarSize, (date: number) => Date>;
+const nextBar = {
+  day: addDays,
+  hour: addHours,
+  week: addWeeks,
+  month: addMonths,
+} satisfies Record<BarSize, (date: number, amount: number) => Date>;
 
 export const getEarliestSessionStart = (tasks: readonly Task[]): Milliseconds | undefined => {
   let earliest: number | undefined;

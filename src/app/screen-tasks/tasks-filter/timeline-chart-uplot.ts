@@ -26,7 +26,8 @@ const HOUR = 60 * MINUTE;
 /** Hourly bars when this much time or less is in view */
 const HOURLY_BARS_MAX_RANGE: Milliseconds = daysToMilliseconds(2);
 /** The lowest top of the Y axis, so a short time reads as short */
-const MIN_Y_MAX: Record<BarSize, Milliseconds> = { day: HOUR, hour: 15 * MINUTE };
+// The weekly and monthly sizes are only for the stats screen, which draws its own chart
+const MIN_Y_MAX: Record<BarSize, Milliseconds> = { day: HOUR, hour: 15 * MINUTE, week: HOUR, month: HOUR };
 const Y_STEPS: Milliseconds[] = [
   MINUTE,
   5 * MINUTE,

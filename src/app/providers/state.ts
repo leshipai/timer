@@ -25,14 +25,54 @@ export type Theme = {
   variant: ThemeVariant;
 };
 
+export type BreakTimerSettings = {
+  /** Remind to take a break when the work interval is over */
+  enabled: boolean;
+  workIntervalMinutes: number;
+  breakMinutes: number;
+  /** Stop the running session when the work interval is over */
+  autoStop: boolean;
+};
+export type Settings = {
+  breakTimer: BreakTimerSettings;
+};
+
+const defaultSettings: Settings = {
+  breakTimer: { enabled: false, workIntervalMinutes: 50, breakMinutes: 10, autoStop: false },
+};
+
+const clampMinutes = (value: unknown, min: number, max: number, fallback: number): number => {
+  const parsed = Math.round(Number(value));
+  return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+};
+/** Stored settings that are missing or out of range fall back to the defaults, field by field */
+const fromStoredSettings = (value: any): Settings => {
+  const breakTimer = value && typeof value === 'object' ? value.breakTimer : undefined;
+  return {
+    breakTimer: {
+      enabled: !!breakTimer?.enabled,
+      autoStop: !!breakTimer?.autoStop,
+      workIntervalMinutes: clampMinutes(
+        breakTimer?.workIntervalMinutes,
+        1,
+        480,
+        defaultSettings.breakTimer.workIntervalMinutes,
+      ),
+      breakMinutes: clampMinutes(breakTimer?.breakMinutes, 1, 240, defaultSettings.breakTimer.breakMinutes),
+    },
+  };
+};
+
 type AppState = {
   tasks: NormalizedTasks;
   theme: Theme | undefined;
+  settings: Settings;
 };
 
 const initialState: AppState = {
   tasks: {},
   theme: { mode: 'auto', variant: 'light' },
+  settings: defaultSettings,
 };
 
 const prefersDarkMode = () => window.matchMedia(`(prefers-color-scheme: dark)`).matches;
@@ -47,6 +87,7 @@ export class AppStore {
 
   readonly tasks = computed(() => this.state().tasks);
   readonly theme = computed(() => this.state().theme);
+  readonly settings = computed(() => this.state().settings);
   readonly allTasks = computed(() => Object.values(this.tasks()));
   readonly isAnyTaskActive = computed(() => this.allTasks().some(isTaskRunning));
 
@@ -54,6 +95,7 @@ export class AppStore {
     inject(DestroyRef).onDestroy(() => this.destroy.abort());
     this.initTheme();
     this.initTasks();
+    this.initSettings();
   }
 
   private update(recipe: (draft: Draft<AppState>) => void): void {
@@ -101,6 +143,41 @@ export class AppStore {
     }
     effect(() => {
       localStorage.setItem('tasks', JSON.stringify(toStoredTasks(this.tasks())));
+    });
+  }
+
+  private initSettings(): void {
+    const storedSettings = localStorage.getItem('settings');
+    if (storedSettings) {
+      try {
+        const settings = fromStoredSettings(JSON.parse(storedSettings));
+        this.update((draft) => {
+          draft.settings = settings;
+        });
+      } catch (e) {
+        // Broken JSON keeps the defaults
+      }
+    }
+    effect(() => {
+      localStorage.setItem('settings', JSON.stringify(this.settings()));
+    });
+  }
+
+  /** The minutes are clamped here, so the settings dialog cannot store an empty or huge interval */
+  updateBreakTimerSettings(patch: Partial<BreakTimerSettings>): void {
+    this.update((draft) => {
+      const current = draft.settings.breakTimer;
+      draft.settings.breakTimer = {
+        enabled: patch.enabled ?? current.enabled,
+        autoStop: patch.autoStop ?? current.autoStop,
+        workIntervalMinutes: clampMinutes(
+          patch.workIntervalMinutes ?? current.workIntervalMinutes,
+          1,
+          480,
+          current.workIntervalMinutes,
+        ),
+        breakMinutes: clampMinutes(patch.breakMinutes ?? current.breakMinutes, 1, 240, current.breakMinutes),
+      };
     });
   }
 

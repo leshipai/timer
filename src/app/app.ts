@@ -14,6 +14,7 @@ import { KEYS_GO_ACTIVE, KEYS_GO_ALL, KEYS_GO_FINISHED, hotkey } from './domain/
 import { toStoredTasks } from './domain/storage';
 import { TaskState } from './domain/task';
 import { TaskStateIconPipe } from './pipes/task-state-icon';
+import { BreakTimer } from './providers/break-timer';
 import { FaviconService } from './providers/favicon';
 import { ImportExportService } from './providers/import-export';
 import { RoutedDialogs } from './providers/routed-dialogs';
@@ -53,6 +54,7 @@ export class AppComponent {
   private store = inject(AppStore);
   private sanitizer = inject(DomSanitizer);
   private routedDialogs = inject(RoutedDialogs);
+  private breakTimer = inject(BreakTimer);
 
   private exportUrl = computed(() => {
     const tasks = this.store.tasks();
@@ -95,5 +97,8 @@ export class AppComponent {
   }
   private openHelp() {
     this.routedDialogs.navigate(['help']);
+  }
+  private openSettings() {
+    this.routedDialogs.navigate(['settings']);
   }
 }

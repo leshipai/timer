@@ -1,0 +1,70 @@
+<section class="stats">
+  <mat-toolbar>
+    <h1>Stats</h1>
+  </mat-toolbar>
+
+  <div class="cards">
+    <mat-card data-e2e="screen-stats__card-today">
+      <mat-card-header>
+        <mat-card-title>Today</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="total">
+          <duration [value]="todayDuration()" data-e2e="screen-stats__today-total"></duration>
+        </p>
+        <p class="sub">Yesterday: {{ formatDuration(yesterdayTotal()) }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card data-e2e="screen-stats__card-week">
+      <mat-card-header>
+        <mat-card-title>This week</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="total">
+          <duration [value]="weekDuration()" data-e2e="screen-stats__week-total"></duration>
+        </p>
+        <p class="sub" data-e2e="screen-stats__week-average">Avg {{ formatDuration(weekAverage()) }} per day</p>
+        @if (weekBestDay(); as best) {
+        <p class="sub" data-e2e="screen-stats__week-best">Best day: {{ best }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card data-e2e="screen-stats__card-month">
+      <mat-card-header>
+        <mat-card-title>This month</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="total">
+          <duration [value]="monthDuration()" data-e2e="screen-stats__month-total"></duration>
+        </p>
+        <p class="sub" data-e2e="screen-stats__month-average">Avg {{ formatDuration(monthAverage()) }} per day</p>
+        @if (monthBestDay(); as best) {
+        <p class="sub" data-e2e="screen-stats__month-best">Best day: {{ best }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card class="chart-card" data-e2e="screen-stats__chart-card">
+    <div class="chart-header">
+      <mat-card-title>Trend</mat-card-title>
+      <mat-button-toggle-group
+        [value]="granularity()"
+        (change)="granularity.set($event.value)"
+        aria-label="Chart range"
+        data-e2e="screen-stats__granularity-group"
+      >
+        <mat-button-toggle value="day" data-e2e="screen-stats__toggle-daily">Daily</mat-button-toggle>
+        <mat-button-toggle value="week" data-e2e="screen-stats__toggle-weekly">Weekly</mat-button-toggle>
+        <mat-button-toggle value="month" data-e2e="screen-stats__toggle-monthly">Monthly</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    <p class="chart-sub">
+      <duration [value]="chartTotal()" data-e2e="screen-stats__chart-total"></duration>
+      <span class="range">{{ rangeText() }}</span>
+    </p>
+    <stats-chart [bars]="chartBars()" [granularity]="granularity()"></stats-chart>
+  </mat-card>
+</section>

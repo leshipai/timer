@@ -32,6 +32,9 @@ a {
   @include mat.snack-bar-theme($theme);
   @include mat.slider-theme($theme);
   @include mat.tabs-theme($theme);
+  @include mat.card-theme($theme);
+  @include mat.slide-toggle-theme($theme);
+  @include mat.button-toggle-theme($theme);
 }
 
 @mixin used-components-colors($theme) {

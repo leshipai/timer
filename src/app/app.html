@@ -13,6 +13,15 @@
         >
           <img src="assets/favicon.svg" alt="Timer" />
         </a>
+        <a
+          mat-list-item
+          routerLink="stats"
+          routerLinkActive="nav-link-active"
+          data-e2e="navigation__button-stats"
+          matTooltip="Stats"
+        >
+          <mat-icon svgIcon="date_range"></mat-icon>
+        </a>
       </mat-nav-list>
       <mat-nav-list class="states">
         <a
@@ -76,6 +85,14 @@
             >Export</a
           >
         </mat-menu>
+        <button
+          mat-list-item
+          [matTooltip]="breakTimer.tooltip()"
+          (click)="openSettings()"
+          data-e2e="navigation__button-settings"
+        >
+          <mat-icon [svgIcon]="breakTimer.active() ? 'pause_circle' : 'settings'"></mat-icon>
+        </button>
         <button-theme-switcher></button-theme-switcher>
       </mat-action-list>
     </div>
