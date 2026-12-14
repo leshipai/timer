@@ -19,6 +19,10 @@
   justify-content: flex-end;
   position: relative;
 }
+// Only the daily chart picks a day for the task list below
+.slot.clickable {
+  cursor: pointer;
+}
 .bar {
   background: var(--timer-logo-color);
   border-radius: 2px 2px 0 0;

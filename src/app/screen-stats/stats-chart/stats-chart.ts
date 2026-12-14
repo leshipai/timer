@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Bar, BarSize } from '@app/domain/chart';
 import { formatDurationShort } from '@app/domain/date-time';
@@ -18,6 +18,8 @@ type ChartGranularity = Exclude<BarSize, 'hour'>;
 export class StatsChartComponent {
   public readonly bars = input.required<readonly Bar[]>();
   public readonly granularity = input<ChartGranularity>('day');
+  /** A picked bar; the stats screen lists the tasks of the picked day, so only the daily chart picks */
+  public readonly barClick = output<Bar>();
 
   private readonly max = computed(() => Math.max(0, ...this.bars().map((bar) => bar.duration)));
   private readonly hasData = computed(() => this.bars().some((bar) => bar.duration > 0));

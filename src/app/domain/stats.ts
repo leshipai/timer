@@ -26,6 +26,17 @@ export const monthRange = (now: Milliseconds): [Milliseconds, Milliseconds] => {
   return [from, addMonths(from, 1).valueOf()];
 };
 
+/** The time one task tracked in `[from, to)`, a running session counted up to `now` */
+const trackedTaskDuration = (task: Task, from: Milliseconds, to: Milliseconds, now: Milliseconds): Milliseconds => {
+  let total = 0;
+  for (const session of task.sessions) {
+    const end = isNumber(session.end) ? session.end : now;
+    if (end <= from || session.start >= to) continue;
+    total += Math.min(end, to) - Math.max(session.start, from);
+  }
+  return total;
+};
+
 /**
  * The time the tasks tracked in `[from, to)`, a running session counted up to `now`.
  * The bar charts leave running sessions out, so the stats cards use this one.
@@ -37,15 +48,21 @@ export const trackedDuration = (
   now: Milliseconds,
 ): Milliseconds => {
   let total = 0;
-  for (const task of tasks) {
-    for (const session of task.sessions) {
-      const end = isNumber(session.end) ? session.end : now;
-      if (end <= from || session.start >= to) continue;
-      total += Math.min(end, to) - Math.max(session.start, from);
-    }
-  }
+  for (const task of tasks) total += trackedTaskDuration(task, from, to, now);
   return total;
 };
+
+/** The tasks with time tracked in `[from, to)`, each with that time, longest first */
+export const trackedPerTask = (
+  tasks: readonly Task[],
+  from: Milliseconds,
+  to: Milliseconds,
+  now: Milliseconds,
+): { task: Task; duration: Milliseconds }[] =>
+  tasks
+    .map((task) => ({ task, duration: trackedTaskDuration(task, from, to, now) }))
+    .filter((entry) => entry.duration > 0)
+    .sort((a, b) => b.duration - a.duration);
 
 /** The tasks with every running session closed at `now`, so `chartBars` counts its time too */
 export const withRunningSessionsClosed = (tasks: readonly Task[], now: Milliseconds): Task[] =>

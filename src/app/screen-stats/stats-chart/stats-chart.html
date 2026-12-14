@@ -1,7 +1,7 @@
 @if (hasData()) {
 <div class="plot" role="img" [attr.aria-label]="ariaLabel()">
   @for (bar of bars(); track bar.start; let i = $index) {
-  <div class="slot" [matTooltip]="tooltip(bar)">
+  <div class="slot" [class.clickable]="granularity() === 'day'" [matTooltip]="tooltip(bar)" (click)="barClick.emit(bar)">
     <div class="bar" [style.height.%]="heightPct(bar)"></div>
     @if (showLabel(i)) {
     <span class="tick">{{ shortLabel(bar) }}</span>

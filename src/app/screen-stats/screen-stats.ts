@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatToolbar } from '@angular/material/toolbar';
 import { DurationComponent } from '@app/directives/duration';
-import { BarSize } from '@app/domain/chart';
-import { DurationFn, formatDurationShort } from '@app/domain/date-time';
+import { Bar, BarSize } from '@app/domain/chart';
+import { DurationFn, Milliseconds, formatDurationShort } from '@app/domain/date-time';
 import {
   busiestBar,
   chartBarsNow,
@@ -13,10 +14,12 @@ import {
   elapsedDays,
   monthRange,
   trackedDuration,
+  trackedPerTask,
   weekRange,
 } from '@app/domain/stats';
 import { AppStore } from '@app/providers/state';
 import { format } from 'date-fns/format';
+import { startOfDay } from 'date-fns/startOfDay';
 import { subDays } from 'date-fns/subDays';
 import { subMonths } from 'date-fns/subMonths';
 import { subWeeks } from 'date-fns/subWeeks';
@@ -42,6 +45,7 @@ const TICK_MS = 30_000;
     MatCardContent,
     MatButtonToggleGroup,
     MatButtonToggle,
+    MatButton,
     DurationComponent,
     StatsChartComponent,
   ],
@@ -52,6 +56,8 @@ export default class ScreenStatsComponent {
   /** Ticks twice a minute, so the averages and the chart follow a running session */
   private now = signal(Date.now());
   private granularity = signal<Granularity>('day');
+  /** The day the task list shows: the day picked in the daily chart, or today while nothing is picked */
+  private pickedDay = signal<Milliseconds | undefined>(undefined);
 
   // The card totals tick every second through the duration component: their ranges come from its own `now`
   private todayDuration = computed<DurationFn>(() => {
@@ -126,6 +132,22 @@ export default class ScreenStatsComponent {
     return `${format(from, 'MMM d, yyyy')} – ${format(subDays(to, 1).valueOf(), 'MMM d, yyyy')}`;
   });
 
+  /** The day the task list shows: today until a daily chart bar is picked */
+  private listedDay = computed<Milliseconds>(() => this.pickedDay() ?? startOfDay(this.now()).valueOf());
+  /** The tasks tracked on the listed day, longest first, each with a live duration */
+  private dayTasks = computed(() => {
+    const [from, to] = dayRange(this.listedDay());
+    const now = this.now();
+    return trackedPerTask(this.store.allTasks(), from, to, now).map((entry) => ({
+      ...entry,
+      durationFn: ((task) => (tick: Milliseconds) => trackedDuration([task], from, to, tick))(entry.task),
+    }));
+  });
+  private dayLabel = computed(() => {
+    const day = this.listedDay();
+    return day === startOfDay(this.now()).valueOf() ? 'Today' : format(day, 'EEEE, MMM d');
+  });
+
   constructor() {
     interval(TICK_MS)
       .pipe(takeUntilDestroyed())
@@ -133,6 +155,17 @@ export default class ScreenStatsComponent {
   }
 
   private formatDuration = formatDurationShort;
+
+  /** Picks the day of a daily chart bar for the task list; other granularities have no single day */
+  private pickDay(bar: Bar): void {
+    if (this.granularity() !== 'day') return;
+    this.pickedDay.set(bar.start);
+  }
+
+  /** Goes back to today after a chart bar was picked */
+  private showToday(): void {
+    this.pickedDay.set(undefined);
+  }
 
   private bestDay(period: 'week' | 'month'): string | undefined {
     const now = this.now();

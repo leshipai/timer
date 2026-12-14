@@ -65,6 +65,37 @@
       <duration [value]="chartTotal()" data-e2e="screen-stats__chart-total"></duration>
       <span class="range">{{ rangeText() }}</span>
     </p>
-    <stats-chart [bars]="chartBars()" [granularity]="granularity()"></stats-chart>
+    <stats-chart
+      [bars]="chartBars()"
+      [granularity]="granularity()"
+      (barClick)="pickDay($event)"
+    ></stats-chart>
+  </mat-card>
+
+  <mat-card class="day-card" data-e2e="screen-stats__day-card">
+    <mat-card-header>
+      <mat-card-title>
+        {{ dayLabel() }} · Tasks
+        @if (pickedDay() !== undefined) {
+        <button mat-button type="button" (click)="showToday()" data-e2e="screen-stats__button-today">
+          Back to today
+        </button>
+        }
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (dayTasks().length) {
+      <ul class="day-tasks">
+        @for (entry of dayTasks(); track entry.task.id) {
+        <li class="day-task" data-e2e="screen-stats__day-task">
+          <span class="name" [title]="entry.task.name">{{ entry.task.name }}</span>
+          <duration [value]="entry.durationFn" data-e2e="screen-stats__day-task-duration"></duration>
+        </li>
+        }
+      </ul>
+      } @else {
+      <p class="day-empty" data-e2e="screen-stats__day-empty">No tasks tracked on this day</p>
+      }
+    </mat-card-content>
   </mat-card>
 </section>
