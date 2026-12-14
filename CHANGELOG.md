@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.0](https://github.com/leshipai/timer/compare/v5.4.0...v5.5.0) (2026-12-14)
+
+
+### Features
+
+* list the tasks tracked on a day in the stats screen ([c06aa9b](https://github.com/leshipai/timer/commit/c06aa9b96458b35170fce8c4a19f38e905c35cbf))
+* sound an alarm and ask for notifications when a break is due ([73106fa](https://github.com/leshipai/timer/commit/73106fada3a54ad0d4a72ab6220e89a55fba4037))
+
 ## [5.4.0](https://github.com/leshipai/timer/compare/v5.3.1...v5.4.0) (2026-12-13)
 
 
