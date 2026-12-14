@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/screen-stats/screen-stats.scss"],
-  "sourcesContent": [":host {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n}\nmat-toolbar {\n  flex: 0 0 auto;\n}\nh1 {\n  width: 100%;\n}\n.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;\n  padding: 16px 16px 0;\n  box-sizing: border-box;\n}\n.total {\n  margin: 0;\n  font-size: 28px;\n}\n.sub {\n  margin: 4px 0 0;\n  font-size: 13px;\n  opacity: 0.7;\n}\n.chart-card {\n  margin: 16px;\n}\n.chart-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  flex-wrap: wrap;\n}\n.chart-sub {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  margin: 8px 0 16px;\n  font-size: 28px;\n}\n.range {\n  font-size: 13px;\n  opacity: 0.7;\n}\n"],
-  "mappings": "AAAA,MACE,QAAA,KACA,eAAA,OACA,KAAA,EACA,UAAA,EAEF,YACE,KAAA,EAAA,EAAA,KAEF,GACE,MAAA,KAEF,CAAA,MACE,QAAA,KACA,sBAAA,OAAA,QAAA,CAAA,OAAA,KAAA,CAAA,MACA,IAAA,KAfF,QAgBE,KAAA,KAAA,EACA,WAAA,WAEF,CAAA,MAnBA,OAoBE,EACA,UAAA,KAEF,CAAA,IAvBA,OAwBE,IAAA,EAAA,EACA,UAAA,KACA,QAAA,GAEF,CAAA,WA5BA,OA6BE,KAEF,CAAA,aACE,QAAA,KACA,YAAA,OACA,gBAAA,cACA,IAAA,KACA,UAAA,KAEF,CAAA,UACE,QAAA,KACA,YAAA,SACA,IAAA,IAzCF,OA0CE,IAAA,EAAA,KACA,UAAA,KAEF,CAAA,MACE,UAAA,KACA,QAAA",
-  "names": []
-}

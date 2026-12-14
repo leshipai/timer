@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/screen-stats/stats-chart/stats-chart.scss"],
+  "sourcesContent": [":host {\n  display: block;\n  // Room for the labels under the bars\n  padding-bottom: 22px;\n}\n.plot {\n  display: flex;\n  align-items: flex-end;\n  gap: 2px;\n  height: 220px;\n  border-bottom: 1px solid var(--mat-menu-divider-color);\n}\n.slot {\n  flex: 1;\n  min-width: 0;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  justify-content: flex-end;\n  position: relative;\n}\n// Only the daily chart picks a day for the task list below\n.slot.clickable {\n  cursor: pointer;\n}\n.bar {\n  background: var(--timer-logo-color);\n  border-radius: 2px 2px 0 0;\n}\n.tick {\n  position: absolute;\n  top: 100%;\n  left: 50%;\n  transform: translateX(-50%);\n  margin-top: 4px;\n  font-size: 11px;\n  white-space: nowrap;\n  opacity: 0.7;\n}\n.empty {\n  margin: 0;\n  padding: 64px 0;\n  text-align: center;\n  opacity: 0.7;\n}\n"],
+  "mappings": "AAAA,MACE,QAAA,MAEA,eAAA,KAEF,CAAA,KACE,QAAA,KACA,YAAA,SACA,IAAA,IACA,OAAA,MACA,cAAA,IAAA,MAAA,IAAA,0BAEF,CAAA,KACE,KAAA,EACA,UAAA,EACA,OAAA,KACA,QAAA,KACA,eAAA,OACA,gBAAA,SACA,SAAA,SAGF,CAVA,IAUA,CAAA,UACE,OAAA,QAEF,CAAA,IACE,WAAA,IAAA,oBA1BF,cA2BE,IAAA,IAAA,EAAA,EAEF,CAAA,KACE,SAAA,SACA,IAAA,KACA,KAAA,IACA,UAAA,UAAA,MACA,WAAA,IACA,UAAA,KACA,YAAA,OACA,QAAA,GAEF,CAAA,MAvCA,OAwCE,EAxCF,QAyCE,KAAA,EACA,WAAA,OACA,QAAA",
+  "names": []
+}
