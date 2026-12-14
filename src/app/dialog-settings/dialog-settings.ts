@@ -37,6 +37,8 @@ export default class DialogSettingsComponent {
     this.store.updateBreakTimerSettings({ enabled: checked });
     // Nothing to count down with the timer off
     if (!checked) this.breakTimer.skipBreak();
+    // The toggle click is the user gesture browsers need to show the notification prompt
+    else void this.requestNotifications();
   }
 
   private setAutoStop({ checked }: MatSlideToggleChange): void {

@@ -12,6 +12,11 @@ const MINUTE = 60_000;
 const TICK_MS = 1000;
 /** How long a reminder stays on the screen */
 const SNACKBAR_MS = 10_000;
+/** The alarm beeps this many times, this loud, this high, with this pause between beeps */
+const ALARM_BEEPS = 3;
+const ALARM_HZ = 880;
+const ALARM_VOLUME = 0.25;
+const ALARM_GAP_S = 0.35;
 
 export type BreakTimerPhase = 'off' | 'work' | 'break';
 
@@ -44,6 +49,8 @@ export class BreakTimer {
   private firedFor: Milliseconds | undefined;
   /** When the current break started, `undefined` outside a break */
   private breakStart: Milliseconds | undefined;
+  /** The alarm's sound card, created on the first user gesture so it may play later */
+  private audio: AudioContext | undefined;
 
   readonly active = computed(() => this.phase() !== 'off');
   /** What the drawer's Settings button says about the timer, or just `Settings` while it is off */
@@ -58,6 +65,14 @@ export class BreakTimer {
     interval(TICK_MS)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.tick());
+    // A browser only lets audio start after a gesture, but the alarm sounds long after the last one
+    const primeAudio = () => {
+      this.ensureAudio();
+      document.removeEventListener('pointerdown', primeAudio);
+      document.removeEventListener('keydown', primeAudio);
+    };
+    document.addEventListener('pointerdown', primeAudio);
+    document.addEventListener('keydown', primeAudio);
   }
 
   /** Ends the break and goes back to watching the work interval */
@@ -117,9 +132,11 @@ export class BreakTimer {
       this.stopRunningSessions(now);
       this.breakStart = now;
       this.setPhase('break', breakMinutes * MINUTE);
+      this.alarm();
       this.remind('Break time', `You've been working for ${workIntervalMinutes} minutes. The session was stopped.`);
     } else {
       this.setPhase('off', 0);
+      this.alarm();
       this.remind('Break time', `You've been working for ${workIntervalMinutes} minutes.`);
     }
   }
@@ -161,6 +178,42 @@ export class BreakTimer {
       } catch {
         // The browser may refuse the notification anyway, for example on some mobile browsers
       }
+    }
+  }
+
+  /** The sound card, or `undefined` without the Web Audio API; created on the first gesture */
+  private ensureAudio(): AudioContext | undefined {
+    if (typeof AudioContext === 'undefined') return undefined;
+    try {
+      this.audio ??= new AudioContext();
+      if (this.audio.state === 'suspended') void this.audio.resume();
+      return this.audio;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Beeps to make the break time known even when the tab is in the background and muted */
+  private alarm(): void {
+    const context = this.ensureAudio();
+    if (!context) return;
+    try {
+      const start = context.currentTime;
+      for (let i = 0; i < ALARM_BEEPS; i++) {
+        const at = start + i * ALARM_GAP_S;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.frequency.setValueAtTime(ALARM_HZ, at);
+        // A quick fade in and out, so the beep does not click
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(ALARM_VOLUME, at + 0.02);
+        gain.gain.linearRampToValueAtTime(0, at + 0.25);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(at);
+        oscillator.stop(at + 0.3);
+      }
+    } catch {
+      // No audio device or a browser that refuses to play: the notification still goes out
     }
   }
 }
