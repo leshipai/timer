@@ -52,8 +52,7 @@ jobs:
       - name: Run Playwright tests
         env:
           PLAYWRIGHT_BASE_URL: 'http://localhost:4200/timer/'
-        # TEMP(diag): --reporter=github posts failing tests as public annotations
-        run: npm run e2e:ci -- --reporter=github
+        run: npm run e2e:ci
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
