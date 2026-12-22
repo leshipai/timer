@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/dialog-settings/dialog-settings.scss"],
-  "sourcesContent": ["h2 {\n  margin: 0 0 4px;\n  font-size: 16px;\n  font-weight: 500;\n}\n.hint {\n  margin: 0 0 8px;\n  font-size: 13px;\n  opacity: 0.7;\n}\nmat-slide-toggle {\n  display: block;\n}\n.fields {\n  display: flex;\n  gap: 16px;\n  margin: 16px 0 8px;\n\n  mat-form-field {\n    flex: 1;\n    min-width: 0;\n  }\n}\n.status {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 16px 0 0;\n  font-variant-numeric: tabular-nums;\n}\n"],
-  "mappings": "AAAA,UACE,EAAA,EAAA,IACA,UAAA,KACA,YAAA,IAEF,CAAA,KALA,OAME,EAAA,EAAA,IACA,UAAA,KACA,QAAA,GAEF,iBACE,QAAA,MAEF,CAAA,OACE,QAAA,KACA,IAAA,KAfF,OAgBE,KAAA,EAAA,IAEA,CALF,OAKE,eACE,KAAA,EACA,UAAA,EAGJ,CAAA,OACE,QAAA,KACA,YAAA,OACA,IAAA,IA1BF,OA2BE,KAAA,EAAA,EACA,qBAAA",
-  "names": []
-}
