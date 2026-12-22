@@ -85,14 +85,6 @@
             >Export</a
           >
         </mat-menu>
-        <button
-          mat-list-item
-          [matTooltip]="breakTimer.tooltip()"
-          (click)="openSettings()"
-          data-e2e="navigation__button-settings"
-        >
-          <mat-icon [svgIcon]="breakTimer.active() ? 'pause_circle' : 'settings'"></mat-icon>
-        </button>
         <button-theme-switcher></button-theme-switcher>
       </mat-action-list>
     </div>

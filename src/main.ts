@@ -95,10 +95,6 @@ bootstrapApplication(AppComponent, {
         ],
       },
       {
-        path: 'settings',
-        loadComponent: () => import('./app/dialog-settings/dialog-settings'),
-      },
-      {
         path: 'help',
         loadComponent: () => import('./app/dialog-help/dialog-help'),
       },
