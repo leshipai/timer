@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.6.0](https://github.com/leshipai/timer/compare/v5.5.0...v5.6.0) (2026-12-22)
+
+
+### Features
+
+* remove the break timer and the settings dialog ([cee1917](https://github.com/leshipai/timer/commit/cee1917e572791cc5fcc9852064dabb1b6d0a8ce))
+
 ## [5.5.0](https://github.com/leshipai/timer/compare/v5.4.0...v5.5.0) (2026-12-14)
 
 
