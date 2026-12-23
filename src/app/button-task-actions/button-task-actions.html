@@ -22,6 +22,16 @@
     >
       Rename
     </a>
+    @if (!task.parentId) {
+    <a
+      mat-menu-item
+      type="button"
+      [dialogLink]="['tasks', 'create', task.id]"
+      data-e2e="button-task-actions__button-add-subtask"
+    >
+      <mat-icon svgIcon="add"></mat-icon>Add subtask
+    </a>
+    }
     <button mat-menu-item type="button" (click)="deleteTask()" data-e2e="button-task-actions__button-delete">
       Delete
     </button>

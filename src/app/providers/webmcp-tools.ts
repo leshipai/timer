@@ -114,6 +114,7 @@ const taskSummary = (task: Task, now: Milliseconds) => ({
   running: isTaskRunning(task),
   totalMs: taskDuration(task)(now),
   lastSessionStart: toIsoOrNull(task.sessions.at(-1)?.start),
+  ...(task.parentId ? { parentId: task.parentId } : {}),
 });
 
 const clippedDuration = (session: Session, from: Milliseconds, to: Milliseconds, now: Milliseconds): Milliseconds =>
@@ -247,12 +248,13 @@ export const webMcpTools: WebMcpToolDescriptor[] = [
     {
       name: 'create_task',
       description:
-        'Creates an active task and opens it in the app. With "start" true, also starts a session now. Returns the new task, including its id.',
+        'Creates an active task and opens it in the app. With "start" true, also starts a session now. Returns the new task, including its id. With "parentId", the task becomes a subtask of that general task.',
       inputSchema: {
         type: 'object',
         properties: {
           name: { type: 'string', description: 'The task name.' },
           start: { type: 'boolean', description: 'Start a session right away. Default false.' },
+          parentId: { type: 'string', description: 'The general task to hang this one under, as a subtask.' },
         },
         required: ['name'],
       },
@@ -260,7 +262,8 @@ export const webMcpTools: WebMcpToolDescriptor[] = [
     (args, store, now) => {
       const name = requireString(args, 'name');
       const start = optionalBoolean(args, 'start', false);
-      const taskId = store.createTask(name);
+      const parentId = args['parentId'] === undefined || args['parentId'] === null ? undefined : requireString(args, 'parentId');
+      const taskId = store.createTask(name, parentId);
       if (start) store.startTask(taskId, now);
       return taskSummary(requireTask({ taskId }, store), now);
     },

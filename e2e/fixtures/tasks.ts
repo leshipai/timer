@@ -453,6 +453,66 @@ test.describe('Tasks', () => {
     await expect(screenTasks.taskItem()).toHaveCount(0);
   });
 
+  test('Subtasks', async ({ page }) => {
+    // The clock starts at 14:00 and keeps running
+    await page.clock.install({ time: new Date('2026-11-18T14:00:00Z') });
+    await seedTasks(page, [
+      { id: 'parent', name: 'Studying Networks', sessions: [session('2026-11-18T08:00:00Z', '2026-11-18T09:00:00Z')] },
+      {
+        id: 'vlans',
+        name: 'VLANs',
+        parentId: 'parent',
+        sessions: [session('2026-11-18T09:00:00Z', '2026-11-18T11:00:00Z')],
+      },
+      { id: 'stp', name: 'STP', parentId: 'parent', sessions: [session('2026-11-18T11:00:00Z', '2026-11-18T12:00:00Z')] },
+      { id: 'chores', name: 'Chores', sessions: [session('2026-11-18T06:00:00Z', '2026-11-18T06:30:00Z')] },
+    ]);
+    await page.goto('/all');
+
+    // A subtask follows its parent in an indented row; the parent's duration is its own plus the subtasks'
+    await expect(screenTasks.taskName()).toHaveText(['Studying Networks', 'STP', 'VLANs', 'Chores']);
+    await expect(screenTasks.subtaskRows()).toHaveCount(2);
+    await expect(screenTasks.taskDuration(screenTasks.taskItemByText('Studying Networks'))).toHaveText('4h00m');
+    // Every session counted once: the parent's rollup is not on top of the subtasks'
+    await expect(screenTasks.total()).toHaveText('4h30m');
+
+    // The parent folds its subtasks away and back
+    await screenTasks.buttonToggleChildren().click();
+    await expect(screenTasks.taskName()).toHaveText(['Studying Networks', 'Chores']);
+    await screenTasks.buttonToggleChildren().click();
+    await expect(screenTasks.taskName()).toHaveText(['Studying Networks', 'STP', 'VLANs', 'Chores']);
+
+    // Only a top-level task's menu offers a subtask
+    await screenTasks.buttonTaskAction().nth(0).click();
+    await expect(menuTaskActions.buttonAddSubtask()).toBeVisible();
+    await menuTaskActions.buttonAddSubtask().click();
+    await expect(dialogCreateTask.title()).toContainText('Create subtask');
+    await dialogCreateTask.input().fill('IPv6');
+    await dialogCreateTask.buttonSubmit().click();
+
+    // The new subtask opens in the detail pane and shows under its parent, indented
+    await expect(screenTask.name()).toHaveText('IPv6');
+    await expect(screenTasks.taskName()).toHaveText(['Studying Networks', 'IPv6', 'STP', 'VLANs', 'Chores']);
+    await expect(screenTasks.subtaskRows()).toHaveCount(3);
+
+    // A subtask's menu has no "Add subtask"
+    await screenTasks.buttonTaskAction().nth(1).click();
+    await expect(menuTaskActions.buttonAddSubtask()).toHaveCount(0);
+    await pressCombo(page, 'esc');
+
+    // The store keeps the hierarchy in storage version 2
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tasks') ?? 'null'));
+    expect(stored.version).toBe(2);
+    expect(stored.value.find((task: { name: string }) => task.name === 'IPv6').parentId).toBe('parent');
+
+    // Deleting the parent takes its subtasks with it
+    await screenTasks.buttonTaskAction().nth(0).click();
+    await menuTaskActions.buttonDelete().click();
+    await expect(screenTasks.taskItem()).toHaveCount(1);
+    await expect(screenTasks.taskName()).toHaveText(['Chores']);
+    await expect(screenTask.screen()).toBeHidden();
+  });
+
   test('Export and import', async ({ page }) => {
     // Have a file with test data
     const testId = randomUUID();
@@ -486,7 +546,8 @@ test.describe('Tasks', () => {
       const href = await app.buttonExport().getAttribute('href');
       expect(href).toBeTruthy();
       const exportedData = await page.evaluate(async (url) => fetch(url).then((res) => res.json()), href!);
-      expect(exportedData).toEqual(referenceData);
+      // The import file is V1, the export is the current V2: same tasks, no subtasks on them
+      expect(exportedData).toEqual({ ...referenceData, version: 2 });
       // Clicking and checking downloaded file works too, but flakes a lot
     } finally {
       await rm(filePath, { force: true }).catch(() => undefined);

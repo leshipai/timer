@@ -1,4 +1,4 @@
-<h1 mat-dialog-title data-e2e="dialog-create-task__title">Create task</h1>
+<h1 mat-dialog-title data-e2e="dialog-create-task__title">{{ parent() ? 'Create subtask' : 'Create task' }}</h1>
 <form mat-dialog-content id="createForm" [formRoot]="form" (submit)="onSubmit()">
   <mat-form-field>
     <mat-label>Task name</mat-label>

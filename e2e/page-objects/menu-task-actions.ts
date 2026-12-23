@@ -34,6 +34,11 @@ export class MenuTaskActions {
     return this.page.getByTestId('button-task-actions__button-rename');
   }
 
+  /** Only a top-level task's menu has it: the tree is one level deep */
+  public buttonAddSubtask(): Locator {
+    return this.page.getByTestId('button-task-actions__button-add-subtask');
+  }
+
   public buttonDelete(): Locator {
     return this.page.getByTestId('button-task-actions__button-delete');
   }

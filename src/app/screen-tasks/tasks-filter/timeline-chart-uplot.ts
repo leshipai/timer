@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Bar, BarSize, ChartModel, ScaleRange, chartBars, splitBar, taskColor } from '@app/domain/chart';
 import { Milliseconds, daysToMilliseconds, formatDurationShort } from '@app/domain/date-time';
-import { TaskId } from '@app/domain/task';
+import { rootTaskId, TaskId } from '@app/domain/task';
 import { AppStore } from '@app/providers/state';
 import { isNumber } from '@app/utils/assert';
 import { format } from 'date-fns/format';
@@ -130,6 +130,8 @@ export class TimelineChartUplotComponent {
   };
   private hoveredBar: Bar | null = null;
   private message?: HTMLElement;
+  /** The root task behind each id, so a subtask takes its parent's colour */
+  private colorIds = new Map<TaskId, TaskId>();
 
   constructor() {
     effect(() => {
@@ -150,6 +152,12 @@ export class TimelineChartUplotComponent {
         u.setData(data, false);
         this.updateView(u);
       });
+    });
+    // A subtask draws in its parent's colour, so they read as one effort in the bars
+    effect(() => {
+      const allTasks = this.model()?.allTasks ?? [];
+      const tasksById = Object.fromEntries(allTasks.map((task) => [task.id, task]));
+      this.colorIds = new Map(allTasks.map((task) => [task.id, rootTaskId(tasksById, task.id)]));
     });
     effect(() => this.setRange(this.range()));
     effect(() => {
@@ -274,7 +282,7 @@ export class TimelineChartUplotComponent {
       } else {
         for (const [id, duration] of bar.tasks) {
           if (!model.current.has(id)) continue;
-          ctx.fillStyle = taskColor(id);
+          ctx.fillStyle = taskColor(this.colorIds.get(id) ?? id);
           ctx.fillRect(x0 + gap, top - duration * pxPerMs, width, duration * pxPerMs);
           top -= duration * pxPerMs;
         }
@@ -285,7 +293,7 @@ export class TimelineChartUplotComponent {
       }
     }
     if (highlighted) {
-      ctx.fillStyle = taskColor(highlighted);
+      ctx.fillStyle = taskColor(this.colorIds.get(highlighted) ?? highlighted);
       for (const { x, width, height } of highlights) {
         // A part too thin or too short to see still shows as a line
         const visibleWidth = Math.max(width, HIGHLIGHT_MIN_WIDTH * pxRatio);

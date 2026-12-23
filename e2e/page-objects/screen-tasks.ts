@@ -18,6 +18,16 @@ export class ScreenTasks {
     return this.page.getByTestId('screen-tasks__task-item');
   }
 
+  /** The rows of subtasks, indented under their parent */
+  public subtaskRows() {
+    return this.page.locator('[data-e2e="screen-tasks__task-item"].subtask');
+  }
+
+  /** Folds a parent's subtasks away and back: one per row that has subtasks in the list */
+  public buttonToggleChildren() {
+    return this.page.getByTestId('screen-tasks__button-toggle-children');
+  }
+
   public taskItemByText(text: string) {
     return this.page.getByTestId('screen-tasks__task-item').filter({ hasText: text });
   }

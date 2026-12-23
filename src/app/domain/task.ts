@@ -20,6 +20,8 @@ export type Task = {
   name: string;
   state: TaskState;
   sessions: Session[];
+  /** The general task this one hangs under, such as "VLANs" under "Studying Networks". One level: a subtask has no subtasks. */
+  parentId?: TaskId;
 };
 
 export type Session = {
@@ -76,6 +78,29 @@ export const isSessionWithId = (id: SessionId) => (session: Session) => deepEqua
 export const getTaskSession = (task: Task, id: SessionId) => task.sessions.find(isSessionWithId(id));
 
 export const makeTaskId = (): TaskId => nanoid(4);
+
+/** The subtasks of each task that has some, in the order they come in `tasks`: root tasks are absent from the map */
+export const subtasksByParent = (tasks: readonly Task[]): Map<TaskId, Task[]> => {
+  const subtasks = new Map<TaskId, Task[]>();
+  for (const task of tasks) {
+    if (!task.parentId) continue;
+    const group = subtasks.get(task.parentId);
+    if (group) group.push(task);
+    else subtasks.set(task.parentId, [task]);
+  }
+  return subtasks;
+};
+
+/** The root task the task hangs under: the task itself when it is a root. The walk covers deeper trees than the list builds today. */
+export const rootTaskId = (tasks: Readonly<Record<string, Task | undefined>>, id: TaskId): TaskId => {
+  const seen = new Set<TaskId>();
+  let current = tasks[id];
+  while (current && current.parentId && !seen.has(current.id)) {
+    seen.add(current.id);
+    current = tasks[current.parentId];
+  }
+  return current?.id ?? id;
+};
 
 export const sessionDuration = (session?: Session): DurationFn => {
   if (!session) {
@@ -155,10 +180,15 @@ const filterByTo: Filter = (filter, t) => {
 const sortTasks = (filter: FilterParams, tasks: Task[], nameMatches: NameMatches | undefined): Task[] => {
   const now = (filter.to ?? new Date()).valueOf();
   if (filter.durationSort) {
+    // A parent sorts by what its row shows: its own time plus the subtasks still in the list
+    const subtasks = subtasksByParent(tasks);
+    const durations = new Map(
+      tasks.map((task) => [task.id, tasksDuration([task, ...(subtasks.get(task.id) ?? [])])(now)]),
+    );
     return [...tasks].sort((a, b) =>
       filter.durationSort === 'shortestFirst'
-        ? taskDuration(a)(now) - taskDuration(b)(now)
-        : taskDuration(b)(now) - taskDuration(a)(now),
+        ? durations.get(a.id)! - durations.get(b.id)!
+        : durations.get(b.id)! - durations.get(a.id)!,
     );
   } else if (nameMatches) {
     return [...tasks].sort((a, b) => nameMatches.get(a.id)! - nameMatches.get(b.id)! || compareTasks(a, b));

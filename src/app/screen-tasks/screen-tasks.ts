@@ -24,7 +24,7 @@ import { ButtonTaskActionsComponent } from '@app/button-task-actions/button-task
 import { DurationComponent } from '@app/directives/duration';
 import { ToolbarWidthSyncDirective } from '@app/directives/toolbar-width-sync';
 import { ChartModel, chartDays, taskColor } from '@app/domain/chart';
-import { formatDurationShort } from '@app/domain/date-time';
+import { DurationFn, formatDurationShort } from '@app/domain/date-time';
 import { KEYS_ADD, KEYS_NEXT, KEYS_PREV, KEYS_SEARCH, hotkey } from '@app/domain/hotkeys';
 import { decodeFilterMatrixParams, decodeTaskState } from '@app/domain/router';
 import {
@@ -35,6 +35,7 @@ import {
   TaskState,
   filterTasks,
   isTaskRunning,
+  rootTaskId,
   taskDuration,
   tasksDuration,
 } from '@app/domain/task';
@@ -58,6 +59,17 @@ import { HoveredBar } from './tasks-filter/timeline-chart-uplot';
 const SEARCH_DEBOUNCE_MS = 100;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** A row of the list: a subtask follows its indented parent, and a parent's duration includes its subtasks */
+type TaskRow = {
+  task: Task;
+  depth: 0 | 1;
+  /** What the row shows: the task's own time, plus the subtasks in the list for a parent */
+  duration: DurationFn;
+  /** Whether the row has subtasks in the list to collapse */
+  hasChildren: boolean;
+  collapsed: boolean;
+};
 
 @Component({
   selector: 'screen-tasks',
@@ -144,6 +156,43 @@ export default class ScreenTasksComponent {
   // the most expensive part with thousands of tasks, in the next one. The first value applies at once.
   private listedTasks = debounced(() => this.currentTasks(), nextFrame);
   private listTasks = computed(() => this.listedTasks.value() ?? []);
+  /** The parents whose subtasks the user folded away: in memory, so a reload shows the list whole again */
+  private collapsed = signal<Set<TaskId>>(new Set());
+  // The rows of the list: a subtask follows its parent, indented, when the parent is in the list too — a subtask the
+  // filter left without its parent stands alone as a root row, so no task ever disappears from the list
+  private listRows = computed<TaskRow[]>(() => {
+    const matched = this.listTasks();
+    const collapsed = this.collapsed();
+    const matchedIds = new Set(matched.map((task) => task.id));
+    const tasksById = this.store.tasks();
+    const underParent = (task: Task): boolean =>
+      !!task.parentId && matchedIds.has(task.parentId) && !tasksById[task.parentId]?.parentId;
+    const subtasks = new Map<TaskId, Task[]>();
+    for (const task of matched) {
+      if (!underParent(task)) continue;
+      const group = subtasks.get(task.parentId!);
+      if (group) group.push(task);
+      else subtasks.set(task.parentId!, [task]);
+    }
+    const rows: TaskRow[] = [];
+    for (const task of matched) {
+      if (underParent(task)) continue;
+      const children = subtasks.get(task.id);
+      rows.push({
+        task,
+        depth: 0,
+        duration: tasksDuration([task, ...(children ?? [])]),
+        hasChildren: !!children?.length,
+        collapsed: collapsed.has(task.id),
+      });
+      if (children && !collapsed.has(task.id)) {
+        for (const child of children) {
+          rows.push({ task: child, depth: 1, duration: taskDuration(child), hasChildren: false, collapsed: false });
+        }
+      }
+    }
+    return rows;
+  });
   private chartDays = computed(() => chartDays(this.store.allTasks()));
   private chartModel = computed(
     (): ChartModel => ({
@@ -176,10 +225,10 @@ export default class ScreenTasksComponent {
   // The currently open task detail component, set by the <router-outlet> activate/deactivate events
   private readonly openTask = signal<ScreenTaskComponent | undefined>(undefined);
 
-  // For scrollToIndex in the template — index of the currently open task
+  // For scrollToIndex in the template — index of the currently open task among the rows on screen
   private currentTaskIndex = computed(() => {
     const taskId = this.openTask()?.taskId();
-    return taskId ? this.listTasks().findIndex((t) => t.id === taskId) : -1;
+    return taskId ? this.listRows().findIndex((row) => row.task.id === taskId) : -1;
   });
 
   private isCurrentTaskOpened = computed(() => !!this.openTask());
@@ -228,14 +277,35 @@ export default class ScreenTasksComponent {
         },
       );
     });
+    // Opening a subtask expands its parent, so its row is on screen — also right after "Add subtask" creates one
+    effect(() => {
+      const taskId = this.openTask()?.taskId();
+      const parentId = taskId ? this.store.tasks()[taskId]?.parentId : undefined;
+      if (!parentId) return;
+      this.collapsed.update((set) => {
+        if (!set.has(parentId)) return set;
+        const next = new Set(set);
+        next.delete(parentId);
+        return next;
+      });
+    });
   }
 
-  private taskDuration = taskDuration;
-  private taskColor = taskColor;
   private tasksDuration = tasksDuration;
   private taskState = TaskState;
   private isTaskRunning = isTaskRunning;
-  private taskId: TrackByFunction<Task> = (_, task) => task.id;
+  private rowTaskId: TrackByFunction<TaskRow> = (_, row) => row.task.id;
+  /** The chart colour of the task behind the id: a subtask keeps its parent's, so they read as one effort */
+  private rowColor = (taskId: TaskId): string => taskColor(rootTaskId(this.store.tasks(), taskId));
+
+  private toggleChildren(taskId: TaskId): void {
+    this.collapsed.update((set) => {
+      const next = new Set(set);
+      if (next.has(taskId)) next.delete(taskId);
+      else next.add(taskId);
+      return next;
+    });
+  }
 
   private hotkeys = [
     hotkey(KEYS_ADD, 'Add task', () => this.routedDialogs.navigate(['tasks', 'create'])),

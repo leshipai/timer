@@ -151,6 +151,8 @@ export type SeedTask = {
   name: string;
   state?: 'active' | 'finished' | 'dropped';
   sessions?: readonly SeedSession[];
+  /** The general task this one hangs under, as a subtask */
+  parentId?: string;
 };
 
 const STORED_STATES = { active: 0, finished: 1, dropped: 2 } as const;
@@ -158,15 +160,18 @@ const STORED_STATES = { active: 0, finished: 1, dropped: 2 } as const;
 /** Stores the tasks in `localStorage`. Session times are in milliseconds. Call before navigating. */
 export const seedTasks = async (page: Page, tasks: readonly SeedTask[]): Promise<void> => {
   const toSeconds = (ms: number): number => Math.floor(ms / 1000);
+  // Seeds without subtasks stay in V1, so the tests keep covering the migration from it
+  const version = tasks.some((task) => task.parentId) ? 2 : 1;
   await page.localStorage.setItem(
     'tasks',
     JSON.stringify({
-      version: 1,
+      version,
       value: tasks.map((task, index) => ({
         id: task.id ?? `seed-${index}`,
         name: task.name,
         state: STORED_STATES[task.state ?? 'active'],
         sessions: (task.sessions ?? []).map(([start, end]) => [toSeconds(start), end === null ? null : toSeconds(end)]),
+        ...(task.parentId ? { parentId: task.parentId } : {}),
       })),
     }),
   );

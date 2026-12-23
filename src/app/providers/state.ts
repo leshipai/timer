@@ -131,7 +131,14 @@ export class AppStore {
 
   deleteTask(taskIdToRemove: string): void {
     this.update((draft) => {
-      delete draft.tasks[taskIdToRemove];
+      // Subtasks go with their parent, so nothing dangles under a task that is gone
+      const doomed = [taskIdToRemove];
+      for (let i = 0; i < doomed.length; i++) {
+        for (const task of Object.values(draft.tasks)) {
+          if (task.parentId === doomed[i] && !doomed.includes(task.id)) doomed.push(task.id);
+        }
+      }
+      for (const taskId of doomed) delete draft.tasks[taskId];
     });
     // Re-run guards on the current URL; taskExistsGuard closes the detail pane if its task is gone
     this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
@@ -155,10 +162,18 @@ export class AppStore {
     this.routedDialogs.close();
   }
 
-  createTask(name: string): TaskId {
+  createTask(name: string, parentId?: TaskId): TaskId {
     const taskId = makeTaskId();
     this.update((draft) => {
-      draft.tasks[taskId] = { id: taskId, name, sessions: [], state: TaskState.active };
+      // A subtask only hangs under a task that exists: an unknown parent would dangle
+      const parentExists = !!parentId && Object.hasOwn(draft.tasks, parentId);
+      draft.tasks[taskId] = {
+        id: taskId,
+        name,
+        sessions: [],
+        state: TaskState.active,
+        ...(parentExists ? { parentId } : {}),
+      };
     });
     this.router.navigate(['/', { outlets: { dialog: null, primary: ['active', taskId] } }]);
     return taskId;

@@ -31,6 +31,27 @@ mat-icon.running {
   color: var(--mat-app-background-color) !important;
   border-radius: 100%;
 }
+// The row of a subtask, indented under its parent
+.subtask {
+  padding-inline-start: 44px;
+}
+// Folds a parent's subtasks away and back
+.children-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-inline-end: -4px;
+  cursor: pointer;
+  color: inherit;
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
 [matlistitemtitle] {
   display: grid;
   grid-template-columns: 1fr auto;

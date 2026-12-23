@@ -71,6 +71,11 @@ bootstrapApplication(AppComponent, {
             loadComponent: () => import('./app/dialog-create-task/dialog-create-task'),
           },
           {
+            // A subtask: the parent task's id, so "Add subtask" needs no state of its own
+            path: 'create/:parent',
+            loadComponent: () => import('./app/dialog-create-task/dialog-create-task'),
+          },
+          {
             path: ':taskId',
             children: [
               {

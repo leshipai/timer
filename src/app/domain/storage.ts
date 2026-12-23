@@ -6,8 +6,8 @@ import { secondsToMilliseconds } from 'date-fns/secondsToMilliseconds';
 import { Seconds } from './date-time';
 
 type AppTasks = NormalizedTasks;
-type StoredTasks = LegacyGames | StoredTasksV1;
-type LatestStoredTasks = StoredTasksV1;
+type StoredTasks = LegacyGames | StoredTasksV1 | StoredTasksV2;
+type LatestStoredTasks = StoredTasksV2;
 
 // Legacy
 type LegacyGame = {
@@ -67,6 +67,12 @@ export type StoredTasksV1 = {
   version: 1;
   value: StoredTaskV1[];
 };
+// V2 adds the task a subtask hangs under; every other field is as in V1
+type StoredTaskV2 = StoredTaskV1 & { parentId?: string };
+export type StoredTasksV2 = {
+  version: 2;
+  value: StoredTaskV2[];
+};
 const appTaskStateToStoredTaskStateV1 = (state: TaskState): StoredTaskStateV1 => {
   switch (state) {
     case TaskState.active:
@@ -102,7 +108,7 @@ const storedSessionToAppSession = (storedSession: StoredSessionV1): Session =>
     : { start: secondsToMilliseconds(storedSession[0]), end: secondsToMilliseconds(storedSession[1]) };
 
 export const toStoredTasks = (appTasks: AppTasks): LatestStoredTasks => ({
-  version: 1,
+  version: 2,
   value: Object.keys(appTasks)
     .map((id) => {
       const task = appTasks[id];
@@ -112,18 +118,24 @@ export const toStoredTasks = (appTasks: AppTasks): LatestStoredTasks => ({
         name: task.name,
         state: appTaskStateToStoredTaskStateV1(task.state),
         sessions: task.sessions.map(appSessionToStoredSession),
+        ...(task.parentId ? { parentId: task.parentId } : {}),
       };
     })
     .filter(isTruthy),
 });
 
-const fromStoredTasksV1 = (storedTasks: StoredTasksV1): AppTasks => {
-  const tasks: Task[] = storedTasks.value.map((task) => ({
-    id: task.id,
-    name: task.name,
-    state: storedTaskStateToAppTaskStateV1(task.state),
-    sessions: task.sessions.map(storedSessionToAppSession),
-  }));
+/** V1 has no subtasks; V2 carries `parentId` when the task hangs under a general one */
+const fromStoredTasksV1OrV2 = (storedTasks: StoredTasksV1 | StoredTasksV2): AppTasks => {
+  const tasks: Task[] = storedTasks.value.map((task) => {
+    const parentId = (task as StoredTaskV2).parentId;
+    return {
+      id: task.id,
+      name: task.name,
+      state: storedTaskStateToAppTaskStateV1(task.state),
+      sessions: task.sessions.map(storedSessionToAppSession),
+      ...(typeof parentId === 'string' && parentId ? { parentId } : {}),
+    };
+  });
   return Object.fromEntries(tasks.map((task) => [task.id, task] as const));
 };
 
@@ -133,10 +145,12 @@ export const fromStoredTasks = (storedTasks: StoredTasks): AppTasks => {
   if (Array.isArray(storedTasks)) {
     return fromLegacyGames(storedTasks);
   }
-  switch (storedTasks.version) {
+  const version = storedTasks.version;
+  switch (version) {
     case 1:
-      return fromStoredTasksV1(storedTasks);
+    case 2:
+      return fromStoredTasksV1OrV2(storedTasks);
     default:
-      return assertNever(storedTasks.version);
+      return assertNever(version);
   }
 };

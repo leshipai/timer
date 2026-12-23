@@ -26,55 +26,68 @@
       [decodedFilterParams]="decodedFilterParams()"
       (hoveredBarChange)="hoveredBar.set($event)"
     ></tasks-filter>
-    } } @if (listTasks().length) {
+    } } @if (listRows().length) {
     <cdk-virtual-scroll-viewport
       #scroll
       [itemSize]="48"
       [scrollToIndex]="currentTaskIndex()"
-      [checkViewportSizeWhenValueChanges]="listTasks()"
+      [checkViewportSizeWhenValueChanges]="listRows()"
     >
       <mat-nav-list>
         <a
           mat-list-item
-          *cdkVirtualFor="let task of listTasks(); trackBy: taskId; types: listTasks()"
+          *cdkVirtualFor="let row of listRows(); trackBy: rowTaskId; types: listRows()"
           cdkDropList
-          (cdkDropListDropped)="onDrop($event, task)"
+          (cdkDropListDropped)="onDrop($event, row.task)"
           data-e2e="screen-tasks__task-item"
           [activated]="rla.isActive"
-          [routerLink]="[task.id]"
+          [routerLink]="[row.task.id]"
           routerLinkActive
           #rla="routerLinkActive"
           queryParamsHandling="merge"
-          [class.chart-highlighted]="chartHints()?.has(task.id)"
-          [class.chart-dimmed]="chartHints() && !chartHints()?.has(task.id)"
-          (focusin)="focusedTaskId.set(task.id)"
+          [class.subtask]="row.depth === 1"
+          [class.chart-highlighted]="chartHints()?.has(row.task.id)"
+          [class.chart-dimmed]="chartHints() && !chartHints()?.has(row.task.id)"
+          (focusin)="focusedTaskId.set(row.task.id)"
           (focusout)="focusedTaskId.set(undefined)"
-          (pointerenter)="pointedTaskId.set(task.id)"
+          (pointerenter)="pointedTaskId.set(row.task.id)"
           (pointerleave)="pointedTaskId.set(undefined)"
         >
           <mat-icon
-            [svgIcon]="task | taskStateIcon"
-            [class.running]="task | map: isTaskRunning"
+            [svgIcon]="row.task | taskStateIcon"
+            [class.running]="row.task | map: isTaskRunning"
             data-e2e="screen-tasks__task-state-icon"
             matListItemIcon
           ></mat-icon>
           <div matListItemTitle class="item-title">
             <span class="name-cell">
+              @if (row.hasChildren) {
+              <button
+                type="button"
+                class="children-toggle"
+                (click)="toggleChildren(row.task.id); $event.preventDefault(); $event.stopPropagation()"
+                [attr.aria-label]="(row.collapsed ? 'Show' : 'Hide') + ' subtasks of ' + row.task.name"
+                [attr.aria-expanded]="!row.collapsed"
+                data-e2e="screen-tasks__button-toggle-children"
+              >
+                <mat-icon [svgIcon]="row.collapsed ? 'chevron_right' : 'expand_more'"></mat-icon>
+              </button>
+              }
               @if (searchOpened()) {
               <span
                 class="task-color"
-                [style.background]="task.id | map: taskColor"
+                [style.background]="rowColor(row.task.id)"
                 data-e2e="screen-tasks__task-color"
               ></span>
               }
-              <span class="name" data-e2e="screen-tasks__task-name">{{ task.name }}</span>
-              @if (chartHints()?.get(task.id); as hint) {
+              <span class="name" data-e2e="screen-tasks__task-name">{{ row.task.name }}</span>
+              @if (chartHints()?.get(row.task.id); as hint) {
               <span class="chart-hint" data-e2e="screen-tasks__task-chart-hint">{{ hint }}</span>
               }
             </span>
-            <duration data-e2e="screen-tasks__task-duration" [value]="task | map: taskDuration"></duration>
+            <duration data-e2e="screen-tasks__task-duration" [value]="row.duration"></duration>
           </div>
-          <button-task-actions matListItemMeta [task]="task"></button-task-actions>
+          <button-task-actions matListItemMeta [task]="row.task"></button-task-actions>
         </a>
       </mat-nav-list>
     </cdk-virtual-scroll-viewport>

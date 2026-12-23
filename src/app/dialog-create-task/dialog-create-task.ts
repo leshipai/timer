@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FormField, FormRoot, required, form as signalForm } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
@@ -27,6 +27,9 @@ import { AppStore } from '@app/providers/state';
 export default class DialogCreateTaskComponent {
   private state = inject(AppStore);
 
+  /** The general task a subtask hangs under, from the `create/:parent` route; undefined for a top-level task */
+  public readonly parent = input<string>();
+
   private form = signalForm(signal<{ value: string }>({ value: '' }), (schema) => {
     required(schema.value);
   });
@@ -34,7 +37,7 @@ export default class DialogCreateTaskComponent {
   private onSubmit() {
     const value = this.form.value().value();
     if (this.form.value().valid()) {
-      this.state.createTask(value);
+      this.state.createTask(value, this.parent());
     }
   }
 }
