@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.7.0](https://github.com/leshipai/timer/compare/v5.6.0...v5.7.0) (2026-12-23)
+
+
+### Features
+
+* add subtasks under a general task ([0cd0214](https://github.com/leshipai/timer/commit/0cd0214ab910f41a129c3087d9f97ca32ba7b56b))
+
 ## [5.6.0](https://github.com/leshipai/timer/compare/v5.5.0...v5.6.0) (2026-12-22)
 
 
